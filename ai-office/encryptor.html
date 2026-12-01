@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>🔐 HTML 암호화 변환기 · AI 비서실</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F3ECFF">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%94%90%3C/text%3E%3C/svg%3E">
+<meta name="description" content="HTML 파일에 비밀번호 잠금 화면을 씌우는, 이 기기 안에서만 도는 도구입니다.">
+<style>
+  :root{
+    --bg:#F6F1FF; --ink:#332C4A; --ink-2:#544A70; --muted:#8C84A6;
+    --line:#EFE7FB; --line-2:#E4D9F7;
+    --lilac:#C4A1FF; --lilac-2:#B794F4; --lilac-3:#8E6FDC; --lilac-4:#6C4FC4; --lilac-soft:#F1E8FF;
+    --peach:#FFD3B6; --mint:#A9E5CF; --mint-2:#4FA98A; --rose:#F8B6C8; --rose-2:#C0557A;
+    --shadow:0 14px 30px -20px rgba(88,64,148,.55);
+    --shadow-soft:0 8px 20px -14px rgba(88,64,148,.5);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",system-ui,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(180deg,#F7F2FF 0%,#F2EAFF 40%,#F6EEFF 100%);
+    min-height:100svh; font-size:15px; line-height:1.5; letter-spacing:-.01em;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:
+      radial-gradient(60% 40% at 12% 4%, rgba(196,161,255,.34), transparent 70%),
+      radial-gradient(50% 34% at 88% 12%, rgba(255,211,182,.28), transparent 72%),
+      radial-gradient(70% 34% at 50% 100%, rgba(169,229,207,.20), transparent 70%);
+  }
+  h1,h2,h3,p,ul,ol{margin:0}
+  ul,ol{padding:0;list-style:none}
+  button{font-family:inherit;color:inherit}
+  input,textarea,select{font-family:inherit}
+  :focus-visible{outline:2.5px solid #A98BE8;outline-offset:2px}
+  .shell{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:0 12px calc(28px + env(safe-area-inset-bottom))}
+
+  /* ===== 상단바 ===== */
+  .topbar{display:flex;align-items:center;gap:11px;padding:calc(12px + env(safe-area-inset-top)) 4px 12px}
+  .mark{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;font-size:20px;flex:0 0 auto;
+    background:linear-gradient(160deg,#FFF,#F3E9FF 70%,#E9DBFF);
+    border:1px solid #EADDFD;box-shadow:var(--shadow-soft)}
+  .brand{flex:1;min-width:0}
+  .brand h1{font-size:16.5px;font-weight:800;letter-spacing:-.02em}
+  .brand p{font-size:11.5px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .safe-chip{flex:0 0 auto;font-size:10px;font-weight:800;color:#3F8A72;background:#E7F8F0;border:1px solid #CBEEDF;
+    border-radius:999px;padding:4px 9px;white-space:nowrap}
+
+  /* ===== 카드 공통 ===== */
+  .card{margin-top:12px;background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:22px;
+    padding:16px;box-shadow:var(--shadow)}
+  .step-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px}
+  .num{width:24px;height:24px;border-radius:9px;flex:0 0 auto;display:grid;place-items:center;margin-top:1px;
+    font-size:12.5px;font-weight:800;color:#5B43A6;background:var(--lilac-soft);border:1px solid #E4D6FB}
+  .step-head h2{font-size:14px;font-weight:800;letter-spacing:-.02em}
+  .step-head p{font-size:11.5px;color:var(--muted);margin-top:2px}
+  .hint{font-size:11.5px;color:var(--muted);line-height:1.55}
+
+  /* ===== 소개 ===== */
+  .intro{background:linear-gradient(160deg,#FBF7FF,#F4ECFF 70%,#F2F9F6);border-color:#EDE2FD}
+  .intro p{font-size:12.5px;color:var(--ink-2);line-height:1.62}
+  .intro strong{color:#6C4FC4}
+  .bullets{margin-top:9px;display:grid;gap:6px}
+  .bullets li{display:flex;gap:7px;font-size:11.5px;color:var(--ink-2);line-height:1.5}
+  .bullets li::before{content:"·";color:#A98BE8;font-weight:800}
+
+  /* ===== 1. 파일 ===== */
+  .drop{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;cursor:pointer;
+    padding:20px 14px;border-radius:18px;border:2px dashed #DCCCF8;background:#FCF9FF;
+    transition:border-color .2s,background .2s,transform .12s}
+  .drop:active{transform:scale(.99)}
+  .drop.hot{border-color:#B794F4;background:#F6EEFF}
+  .drop.off{display:none}
+  .drop .ico{font-size:24px;line-height:1}
+  .drop .t{font-size:13px;font-weight:700}
+  .drop .s{font-size:11px;color:var(--muted)}
+  .fileinfo{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border-radius:14px;
+    background:#F3FBF7;border:1px solid #D5EFE3}
+  .fileinfo .fi-ico{font-size:16px}
+  .fileinfo .fi-main{flex:1;min-width:0}
+  .fileinfo .fi-name{font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fileinfo .fi-size{font-size:11px;color:#5E8B78}
+  .mini-btn{border:1px solid #D8CDEF;background:#fff;border-radius:10px;font-size:11px;font-weight:700;
+    color:#6B5E8E;padding:6px 9px;cursor:pointer}
+  .mini-btn:active{transform:scale(.97)}
+
+  /* ===== 2. 비밀번호 ===== */
+  .field{position:relative;margin-top:9px}
+  .field:first-of-type{margin-top:0}
+  .field label.lbl{display:block;font-size:11px;font-weight:700;color:#7A6E99;margin:0 0 5px 3px;letter-spacing:.01em}
+  .field input{width:100%;height:48px;padding:0 46px 0 14px;font-size:16px;color:var(--ink);
+    background:#FDFAFF;border:1.5px solid var(--line-2);border-radius:14px;letter-spacing:0;
+    transition:border-color .18s,background .18s,box-shadow .18s}
+  .field input::placeholder{color:#B4AACB;font-size:14px;letter-spacing:-.01em}
+  .field input:focus{outline:none;border-color:#B794F4;background:#fff;box-shadow:0 0 0 4px rgba(183,148,244,.14)}
+  .field.bad input{border-color:#F0A9C1;background:#FFF8FB}
+  .eye{position:absolute;right:6px;bottom:6px;width:36px;height:36px;border:0;border-radius:11px;background:transparent;
+    display:grid;place-items:center;font-size:16px;cursor:pointer;color:#8C84A6}
+  .eye:active{background:#F3ECFF}
+  .checkline{display:flex;align-items:center;gap:7px;margin-top:8px;min-height:18px;font-size:11.5px}
+  .checkline .dot{width:6px;height:6px;border-radius:50%;background:#D8CDEF;flex:0 0 auto}
+  .checkline.ok{color:var(--mint-2)}
+  .checkline.ok .dot{background:#5FC5A0}
+  .checkline.bad{color:var(--rose-2)}
+  .checkline.bad .dot{background:#EE8FAE}
+  .strength{display:flex;gap:4px;margin-top:9px}
+  .strength i{flex:1;height:4px;border-radius:3px;background:#EEE7FA;transition:background .2s}
+  .strength i.on1{background:#F4B8C9}
+  .strength i.on2{background:#F3D08A}
+  .strength i.on3{background:#9FDCC2}
+  .strength i.on4{background:#6FC9A6}
+  .pw-note{margin-top:7px}
+
+  /* ===== 3. 실행 ===== */
+  .primary{width:100%;height:50px;border:0;border-radius:15px;font-size:15px;font-weight:800;letter-spacing:-.01em;
+    color:#fff;cursor:pointer;
+    background:linear-gradient(180deg,#B794F4,#8E6FDC);
+    box-shadow:0 12px 22px -14px rgba(110,80,190,.9),inset 0 1px 0 rgba(255,255,255,.35);
+    transition:transform .12s,opacity .2s,filter .2s}
+  .primary:active{transform:translateY(1px) scale(.995)}
+  .primary[disabled]{background:#E3DCF4;color:#A79DC2;box-shadow:none;cursor:not-allowed}
+  .primary .spin{display:none;width:15px;height:15px;border-radius:50%;border:2px solid rgba(255,255,255,.45);
+    border-top-color:#fff;animation:spin .7s linear infinite;vertical-align:-2px;margin-right:7px}
+  .primary.busy .spin{display:inline-block}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .steps-dots{display:flex;justify-content:center;gap:5px;margin-top:10px}
+  .steps-dots i{width:5px;height:5px;border-radius:50%;background:#DED3F3}
+  .crypto-badge{margin-top:11px;display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
+  .crypto-badge span{font-size:9.5px;font-weight:700;color:#7B6B9E;background:#F5EFFF;border:1px solid #EBDFFB;
+    border-radius:999px;padding:3px 7px;letter-spacing:.01em}
+
+  /* ===== 결과 ===== */
+  .result{border-color:#CFEEDF;background:linear-gradient(165deg,#F7FEFB,#EEFAF4 70%,#F6F2FF)}
+  .result .step-head .num{background:#E4F8EE;border-color:#C9EEDD;color:#2F8468}
+  .result .row{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:14px;background:#fff;
+    border:1px solid #DDF1E7;margin-top:2px}
+  .result .row .k{font-size:11px;color:var(--muted);width:52px;flex:0 0 auto}
+  .result .row .v{font-size:12.5px;font-weight:700;flex:1;min-width:0;word-break:break-all}
+  .actions{display:flex;gap:8px;margin-top:11px}
+  .btn-soft{flex:1;height:44px;border-radius:13px;border:1px solid #E0D5F6;background:#fff;color:#6C5C93;
+    font-size:12.5px;font-weight:800;cursor:pointer;box-shadow:var(--shadow-soft)}
+  .btn-soft:active{transform:scale(.985)}
+  .tip{margin-top:10px;font-size:11px;color:#4E8A74;line-height:1.55;background:#F2FBF7;border-radius:12px;padding:9px 11px;border:1px solid #DCF2E8}
+  .tip b{color:#2F8468}
+
+  /* ===== 안내/푸터 ===== */
+  .foot{margin-top:14px;padding:0 6px;text-align:center;font-size:10.5px;color:#A198BB;line-height:1.7}
+  .foot b{color:#7B6B9E}
+
+  /* ===== 토스트 ===== */
+  .toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,20px);
+    background:rgba(60,45,100,.94);color:#fff;font-size:12px;font-weight:700;padding:10px 16px;border-radius:14px;
+    box-shadow:0 14px 30px -16px rgba(50,30,90,.8);opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;z-index:50}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+
+  @media (prefers-reduced-motion: reduce){*{animation-duration:.001ms !important;transition-duration:.001ms !important}}
+  @media (min-width:560px){ .shell{padding-top:6px} }
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .filehide{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+  [hidden]{display:none !important}
+  .alt{margin-top:10px;text-align:center}
+  .alt .orline{display:flex;align-items:center;gap:8px;color:#B4AACB;font-size:10.5px;margin:2px 0 8px}
+  .alt .orline::before,.alt .orline::after{content:"";flex:1;height:1px;background:#F0E9FB}
+  .btn-wide{width:100%;height:42px;border-radius:13px;border:1px solid #E0D5F6;background:#fff;color:#6C5C93;
+    font-size:12px;font-weight:800;cursor:pointer;box-shadow:var(--shadow-soft)}
+  .btn-wide:active{transform:scale(.99)}
+  .btn-wide[disabled]{opacity:.6}
+  .alt .hint{margin-top:6px}
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <header class="topbar">
+    <div class="mark">🔐</div>
+    <div class="brand">
+      <h1>HTML 암호화 변환기</h1>
+      <p>비서실 파일에 비밀번호 잠금 화면을 씌워요</p>
+    </div>
+    <div class="safe-chip">오프라인</div>
+  </header>
+
+  <section class="card intro">
+    <p>이 도구는 <strong>쏘2 님의 브라우저 안에서만</strong> 돌아가요. 고른 파일도, 입력한 비밀번호도 어디로도 전송되지 않고 이 페이지 어디에도 저장되지 않아요.</p>
+    <ul class="bullets">
+      <li>비밀번호는 쏘2 님만 알아요. 저(엘리)도 볼 수 없어요.</li>
+      <li>만들어진 파일은 비밀번호 없이는 열리지 않아요. 잠금 화면 뒤는 암호문뿐이에요.</li>
+      <li>폰에서 한 번 풀면, 그 기기에서는 다시 묻지 않아요. (공용 기기에서는 체크를 풀어 두세요)</li>
+    </ul>
+  </section>
+
+  <!-- ===== STEP 1 ===== -->
+  <section class="card" id="step1">
+    <div class="step-head">
+      <span class="num">1</span>
+      <div>
+        <h2>잠글 파일 고르기</h2>
+        <p>AI 비서실 <b>index.html</b> 파일이에요</p>
+      </div>
+    </div>
+    <label class="drop" id="drop" for="file">
+      <span class="ico">📄</span>
+      <span class="t">파일을 여기에 끌어 놓거나 눌러서 고르기</span>
+      <span class="s">.html · .htm 파일</span>
+    </label>
+    <input id="file" type="file" accept=".html,.htm,text/html" class="filehide" tabindex="-1">
+
+    <div class="alt" id="altRow" hidden>
+      <div class="orline">또는</div>
+      <button type="button" class="btn-wide" id="fetchBtn">이 사이트의 index.html 그대로 가져오기</button>
+      <p class="hint" id="altHint">폰에 파일이 없어도 돼요. 지금 올라가 있는 index.html을 그대로 읽어요.</p>
+    </div>
+
+    <div class="fileinfo" id="fileinfo" hidden>
+      <span class="fi-ico">✅</span>
+      <div class="fi-main">
+        <div class="fi-name" id="fname">—</div>
+        <div class="fi-size" id="fsize">—</div>
+      </div>
+      <button type="button" class="mini-btn" id="repick">바꾸기</button>
+    </div>
+  </section>
+
+  <!-- ===== STEP 2 ===== -->
+  <section class="card" id="step2">
+    <div class="step-head">
+      <span class="num">2</span>
+      <div>
+        <h2>비밀번호 정하기</h2>
+        <p>쏘2 님만 아는 비밀번호로 정해 주세요</p>
+      </div>
+    </div>
+
+    <div class="field" id="pwField">
+      <label class="lbl" for="pw">비밀번호</label>
+      <input id="pw" type="password" placeholder="비밀번호 (8자 이상 권장)" autocomplete="new-password"
+             autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next">
+      <button type="button" class="eye" id="eye1" aria-label="비밀번호 보기">👁</button>
+    </div>
+
+    <div class="strength" id="strength" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+    <div class="field" id="pw2Field" style="margin-top:12px">
+      <label class="lbl" for="pw2">비밀번호 한 번 더</label>
+      <input id="pw2" type="password" placeholder="같은 비밀번호를 다시 입력" autocomplete="new-password"
+             autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
+      <button type="button" class="eye" id="eye2" aria-label="비밀번호 보기">👁</button>
+    </div>
+
+    <div class="checkline" id="matchLine"><span class="dot"></span><span id="matchText">두 비밀번호가 같은지 확인할게요</span></div>
+
+    <p class="hint pw-note">🔑 비밀번호는 <b>어디에도 저장되지 않아요.</b> 잊으면 만든 파일을 열 수 없으니, 꼭 기억할 수 있는 것으로 정해 주세요.</p>
+  </section>
+
+  <!-- ===== STEP 3 ===== -->
+  <section class="card" id="step3">
+    <div class="step-head">
+      <span class="num">3</span>
+      <div>
+        <h2>암호화해서 파일 저장</h2>
+        <p>잠금 화면이 붙은 새 파일이 내려받아져요</p>
+      </div>
+    </div>
+    <button type="button" class="primary" id="go" disabled><span class="spin"></span><span id="goText">암호화해서 파일 저장</span></button>
+    <div class="steps-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="crypto-badge">
+      <span>PBKDF2-SHA256 · 200,000회</span>
+      <span>AES-GCM-256</span>
+      <span>salt 16B · IV 12B</span>
+    </div>
+  </section>
+
+  <!-- ===== 결과 ===== -->
+  <section class="card result" id="result" hidden>
+    <div class="step-head">
+      <span class="num">✓</span>
+      <div>
+        <h2>잠금 파일이 만들어졌어요</h2>
+        <p>비밀번호를 넣어야 열리는 파일이에요</p>
+      </div>
+    </div>
+    <div class="row"><span class="k">파일 이름</span><span class="v" id="outName">index.html</span></div>
+    <div class="row" style="margin-top:6px"><span class="k">크기</span><span class="v" id="outSize">—</span></div>
+    <div class="actions">
+      <button type="button" class="btn-soft" id="again">다시 저장</button>
+      <button type="button" class="btn-soft" id="preview">미리 열어보기</button>
+    </div>
+    <p class="tip">이 파일을 <b>ai-office/index.html</b> 자리에 올리면 잠금 화면이 적용돼요. 만든 파일은 암호문이라 <b>저(엘리)에게 보내 주셔도 안전해요.</b> 비밀번호만 알려주지 않으면 열 수 없어요.</p>
+  </section>
+
+  <p class="foot">
+    외부 라이브러리·CDN 없이 브라우저 기본 암호화(Web Crypto)만 써요 · <b>파일은 이 기기를 벗어나지 않아요</b>
+  </p>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============ 상수 ============ */
+  var ITER = 200000;
+  var AAD  = 'ai-office-lock/v1';
+  var OUT_NAME = 'index.html';
+  var enc = new TextEncoder();
+
+  var $ = function (s) { return document.querySelector(s); };
+
+  var state = { file: null, bytes: null, lastBlob: null, busy: false };
+
+  /* ============ 작은 도우미 ============ */
+  function b64(bytes) {
+    var s = '', chunk = 0x8000;
+    for (var i = 0; i < bytes.length; i += chunk) {
+      s += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(s);
+  }
+  function fmtSize(n) {
+    if (n < 1024) return n + ' B';
+    if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+    return (n / 1024 / 1024).toFixed(2) + ' MB';
+  }
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('on'); }, 2200);
+  }
+  function nextFrame() {
+    return new Promise(function (r) { requestAnimationFrame(function () { setTimeout(r, 0); }); });
+  }
+
+  /* ============ 비밀번호 규칙 ============ */
+  function pwScore(v) {
+    if (!v) return 0;
+    var score = 0;
+    if (v.length >= 6) score++;
+    if (v.length >= 10) score++;
+    if (/[^A-Za-z0-9]/.test(v) || /[가-힣]/.test(v)) score++;
+    if (v.length >= 14) score++;
+    return Math.min(score, 4);
+  }
+
+  function refresh() {
+    var pw = $('#pw').value;
+    var pw2 = $('#pw2').value;
+    var hasFile = !!state.bytes;
+
+    // 강도
+    var sc = pwScore(pw);
+    $$('#strength i').forEach(function (el, i) {
+      el.className = i < sc ? ('on' + sc) : '';
+    });
+
+    // 일치
+    var line = $('#matchLine');
+    var txt = $('#matchText');
+    line.classList.remove('ok', 'bad');
+    $('#pwField').classList.remove('bad');
+    $('#pw2Field').classList.remove('bad');
+    if (!pw) {
+      txt.textContent = '두 비밀번호가 같은지 확인할게요';
+    } else if (pw.length < 6) {
+      txt.textContent = '조금 짧아요 — 8자 이상을 권해요';
+    } else if (!pw2) {
+      txt.textContent = '한 번 더 입력해 주세요';
+    } else if (pw !== pw2) {
+      txt.textContent = '두 비밀번호가 서로 달라요';
+      line.classList.add('bad');
+      $('#pw2Field').classList.add('bad');
+    } else {
+      txt.textContent = '두 비밀번호가 같아요';
+      line.classList.add('ok');
+    }
+
+    var ok = hasFile && pw.length > 0 && pw === pw2 && !state.busy;
+    var btn = $('#go');
+    btn.disabled = !ok;
+    if (!state.busy) {
+      $('#goText').textContent = hasFile ? '암호화해서 파일 저장' : '먼저 파일을 골라 주세요';
+    }
+  }
+  function $$(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
+
+  /* ============ 파일 고르기 ============ */
+  function useBytes(bytes, name, note) {
+    state.bytes = bytes;
+    state.file = { name: name };
+    $('#fname').textContent = name;
+    $('#fsize').textContent = fmtSize(bytes.length) + ' · ' + (note || '잠글 준비가 됐어요');
+    $('#fileinfo').hidden = false;
+    $('#drop').classList.add('off');
+    $('#altRow').hidden = true;
+    $('#result').hidden = true;
+    refresh();
+    toast('파일을 불러왔어요');
+  }
+
+  function setFile(file) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      useBytes(new Uint8Array(reader.result), file.name);
+    };
+    reader.onerror = function () { toast('파일을 읽지 못했어요. 다시 골라 주세요'); };
+    reader.readAsArrayBuffer(file);
+  }
+
+  /* 같은 사이트에 올라간 index.html을 그대로 가져오기 (폰에 파일이 없어도 되도록) */
+  var fetched = null;
+  function probeSite() {
+    if (!/^https?:$/.test(location.protocol) || !window.fetch) return;
+    fetch('index.html', { cache: 'no-store' }).then(function (res) {
+      if (!res.ok) return;
+      return res.arrayBuffer().then(function (buf) {
+        var bytes = new Uint8Array(buf);
+        if (bytes.length < 512) return;
+        var head = new TextDecoder('utf-8').decode(bytes);
+        var row = $('#altRow');
+        if (head.indexOf('ai-office:lock-key:v1') >= 0) {
+          $('#fetchBtn').disabled = true;
+          $('#fetchBtn').textContent = '이미 잠긴 index.html이에요';
+          $('#altHint').textContent = '지금 올라간 index.html은 이미 잠금 파일이에요. 다시 잠그려면 원본 파일을 직접 골라 주세요.';
+          row.hidden = false;
+          return;
+        }
+        fetched = bytes;
+        row.hidden = false;
+      });
+    }).catch(function () { /* 가져올 수 없으면 그냥 파일 고르기만 */ });
+  }
+
+  $('#file').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (f) setFile(f);
+  });
+  $('#repick').addEventListener('click', function () {
+    $('#file').value = '';
+    $('#file').click();
+  });
+
+  $('#fetchBtn').addEventListener('click', function () {
+    if (!fetched) return;
+    useBytes(fetched, 'index.html', '이 사이트에서 가져왔어요');
+  });
+
+  var drop = $('#drop');
+  ['dragenter', 'dragover'].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('hot'); });
+  });
+  ['dragleave', 'drop'].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('hot'); });
+  });
+  drop.addEventListener('drop', function (e) {
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) setFile(f);
+  });
+
+  /* ============ 보기/숨기기 ============ */
+  function toggleEye(btn, input) {
+    var show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    btn.textContent = show ? '🙈' : '👁';
+    btn.setAttribute('aria-label', show ? '비밀번호 숨기기' : '비밀번호 보기');
+  }
+  $('#eye1').addEventListener('click', function () { toggleEye(this, $('#pw')); });
+  $('#eye2').addEventListener('click', function () { toggleEye(this, $('#pw2')); });
+
+  $('#pw').addEventListener('input', refresh);
+  $('#pw2').addEventListener('input', refresh);
+  $('#pw2').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !$('#go').disabled) { e.preventDefault(); encryptNow(); }
+  });
+
+  /* ============ 암호화 ============ */
+  async function deriveKey(password, salt, iterations, extractable) {
+    var base = await crypto.subtle.importKey(
+      'raw', enc.encode(password.normalize('NFC')), 'PBKDF2', false, ['deriveKey']
+    );
+    return crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: salt, iterations: iterations, hash: 'SHA-256' },
+      base, { name: 'AES-GCM', length: 256 }, extractable, ['encrypt', 'decrypt']
+    );
+  }
+
+  async function encryptNow() {
+    if (state.busy || !state.bytes) return;
+    var pw = $('#pw').value;
+    if (!pw || pw !== $('#pw2').value) { toast('비밀번호를 확인해 주세요'); return; }
+
+    if (!(window.crypto && crypto.subtle)) {
+      toast('이 브라우저에서는 암호화를 쓸 수 없어요');
+      return;
+    }
+
+    state.busy = true;
+    $('#go').classList.add('busy');
+    $('#go').disabled = true;
+    $('#goText').textContent = '암호화하는 중…';
+    await nextFrame();
+
+    try {
+      var salt = crypto.getRandomValues(new Uint8Array(16));
+      var iv = crypto.getRandomValues(new Uint8Array(12));
+      var key = await deriveKey(pw, salt, ITER, true);
+      var ct = new Uint8Array(await crypto.subtle.encrypt(
+        { name: 'AES-GCM', iv: iv, additionalData: enc.encode(AAD) },
+        key, state.bytes
+      ));
+
+      var payload = {
+        v: 1,
+        kdf: 'PBKDF2-SHA256',
+        iter: ITER,
+        aes: 'AES-GCM-256',
+        salt: b64(salt),
+        iv: b64(iv),
+        ct: b64(ct)
+      };
+      var payloadB64 = b64(enc.encode(JSON.stringify(payload)));
+
+      // 비밀번호는 메모리에서도 곧바로 지워요
+      $('#pw').value = '';
+      $('#pw2').value = '';
+      refresh();
+
+      var html = buildLockedHtml(payloadB64);
+      var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      state.lastBlob = blob;
+      download(blob, OUT_NAME);
+
+      $('#outName').textContent = OUT_NAME;
+      $('#outSize').textContent = fmtSize(blob.size) + ' (원본 ' + fmtSize(state.bytes.length) + ')';
+      $('#result').hidden = false;
+      $('#result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      toast('잠금 파일을 저장했어요');
+    } catch (err) {
+      toast('암호화에 실패했어요. 다시 시도해 주세요');
+      if (window.console) console.error(err);
+    } finally {
+      state.busy = false;
+      $('#go').classList.remove('busy');
+      refresh();
+    }
+  }
+
+  function download(blob, name) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
+  }
+
+  $('#go').addEventListener('click', encryptNow);
+  $('#again').addEventListener('click', function () {
+    if (state.lastBlob) { download(state.lastBlob, OUT_NAME); toast('다시 저장했어요'); }
+  });
+  $('#preview').addEventListener('click', function () {
+    if (!state.lastBlob) return;
+    var url = URL.createObjectURL(state.lastBlob);
+    var w = window.open(url, '_blank');
+    if (!w) toast('새 창이 막혔어요. 팝업을 허용해 주세요');
+    setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+  });
+
+  /* =====================================================================
+     잠금 파일 템플릿
+     ===================================================================== */
+  function buildLockedHtml(payloadB64) {
+    var tpl = `<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>🔒 AI 비서실</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F3ECFF">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%94%92%3C/text%3E%3C/svg%3E">
+<style>
+  :root{--ink:#332C4A;--ink-2:#544A70;--muted:#8C84A6;--line:#EFE7FB;--line-2:#E4D9F7;
+    --lilac:#C4A1FF;--lilac-3:#8E6FDC;--lilac-4:#6C4FC4;--rose-2:#C0557A}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",system-ui,sans-serif;
+    color:var(--ink);font-size:15px;line-height:1.5;letter-spacing:-.01em;
+    min-height:100svh;display:grid;place-items:center;
+    padding:24px 18px calc(24px + env(safe-area-inset-bottom));
+    background:linear-gradient(180deg,#F7F2FF 0%,#F1E9FF 45%,#F7EFFF 100%);
+  }
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;
+    background:
+      radial-gradient(58% 38% at 14% 6%, rgba(196,161,255,.36), transparent 70%),
+      radial-gradient(50% 32% at 88% 14%, rgba(255,211,182,.30), transparent 72%),
+      radial-gradient(66% 34% at 50% 102%, rgba(169,229,207,.24), transparent 70%);}
+  h1,p{margin:0}
+  .card{position:relative;width:100%;max-width:372px;text-align:center;
+    background:rgba(255,255,255,.88);border:1px solid #EDE4FB;border-radius:28px;
+    padding:26px 20px 18px;
+    box-shadow:0 26px 56px -34px rgba(88,64,148,.7),0 2px 10px -8px rgba(88,64,148,.35);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    animation:in .45s cubic-bezier(.2,.8,.3,1) both}
+  @keyframes in{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+  .lockart{width:66px;height:66px;margin:0 auto 13px;border-radius:50%;display:grid;place-items:center;font-size:30px;
+    background:radial-gradient(120% 120% at 32% 26%,#FFFFFF,#FBF5FF 58%,#F0E5FF 100%);
+    box-shadow:inset 0 0 0 5px #EDE2FD,0 10px 20px -14px rgba(110,80,190,.9);position:relative}
+  .lockart::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:1.5px solid rgba(196,161,255,.35);
+    animation:halo 3.6s ease-in-out infinite}
+  @keyframes halo{0%,100%{transform:scale(1);opacity:.8}50%{transform:scale(1.06);opacity:.35}}
+  h1{font-size:18px;font-weight:800;letter-spacing:-.025em}
+  .sub{font-size:12.5px;color:var(--muted);margin-top:5px}
+  form{margin-top:18px}
+  .field{position:relative}
+  .field input{width:100%;height:50px;padding:0 48px 0 15px;font-size:16px;color:var(--ink);
+    background:#FDFAFF;border:1.5px solid var(--line-2);border-radius:15px;letter-spacing:0;
+    transition:border-color .18s,box-shadow .18s,background .18s}
+  .field input::placeholder{color:#B4AACB;font-size:14px}
+  .field input:focus{outline:none;border-color:#B794F4;background:#fff;box-shadow:0 0 0 4px rgba(183,148,244,.16)}
+  .field.bad input{border-color:#F0A9C1;background:#FFF8FB}
+  .eye{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;border-radius:11px;
+    background:transparent;display:grid;place-items:center;font-size:16px;cursor:pointer;color:#8C84A6}
+  .eye:active{background:#F3ECFF}
+  .check{display:flex;align-items:center;gap:9px;margin:12px 2px 0;text-align:left;
+    font-size:12.5px;color:var(--ink-2);cursor:pointer;user-select:none}
+  .check input{width:19px;height:19px;margin:0;accent-color:#8E6FDC;flex:0 0 auto;cursor:pointer}
+  .primary{width:100%;height:50px;margin-top:14px;border:0;border-radius:15px;font-size:15px;font-weight:800;
+    color:#fff;cursor:pointer;letter-spacing:-.01em;
+    background:linear-gradient(180deg,#B794F4,#8E6FDC);
+    box-shadow:0 12px 22px -14px rgba(110,80,190,.95),inset 0 1px 0 rgba(255,255,255,.35);
+    transition:transform .12s,opacity .2s;position:relative}
+  .primary:active{transform:translateY(1px) scale(.995)}
+  .primary[disabled]{opacity:.72;cursor:default}
+  .primary .sp{display:none;width:15px;height:15px;border-radius:50%;border:2px solid rgba(255,255,255,.45);
+    border-top-color:#fff;animation:spin .7s linear infinite;vertical-align:-2px;margin-right:7px}
+  .primary.busy .sp{display:inline-block}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .msg{margin-top:9px;font-size:12px;font-weight:700;color:#8C84A6;line-height:1.45}
+  .msg:empty{display:none}
+  .msg.bad{color:var(--rose-2)}
+  .msg.ok{color:#2F8468}
+  .shake{animation:shake .38s cubic-bezier(.36,.07,.19,.97)}
+  @keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(3px)}
+    30%,50%,70%{transform:translateX(-5px)}40%,60%{transform:translateX(5px)}}
+  .foot{margin-top:14px;padding-top:12px;border-top:1px solid #F2ECFC}
+  .foot p{font-size:10.5px;color:#A198BB;line-height:1.6}
+  .link{display:inline-block;margin-top:5px;border:0;background:transparent;color:#A79CBE;font-size:10.5px;font-weight:600;
+    text-decoration:underline;text-underline-offset:2px;cursor:pointer;padding:4px 7px}
+  .link:active{color:#8E6FDC}
+  .boot{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;z-index:9;
+    background:linear-gradient(180deg,#F7F2FF 0%,#F1E9FF 45%,#F7EFFF 100%)}
+  .boot .sp2{width:22px;height:22px;border-radius:50%;border:2.5px solid #DDD0F6;border-top-color:#8E6FDC;
+    animation:spin .75s linear infinite}
+  .boot p{font-size:11.5px;color:var(--muted);letter-spacing:.02em}
+  .nope{display:none !important}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  @media (prefers-reduced-motion: reduce){*{animation-duration:.001ms !important;transition-duration:.001ms !important}}
+</style>
+</head>
+<body>
+
+<div class="boot" id="boot"><div class="sp2"></div><p>여는 중…</p></div>
+
+<main class="card" id="lock" hidden>
+  <div class="lockart">🔒</div>
+  <h1>비서실 잠금 화면</h1>
+  <p class="sub">비밀번호를 입력하면 열립니다</p>
+
+  <form id="form" autocomplete="off">
+    <div class="field" id="field">
+      <label class="sr" for="pw">비밀번호</label>
+      <input id="pw" type="password" placeholder="비밀번호" autocomplete="current-password"
+             autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" required>
+      <button type="button" class="eye" id="eye" aria-label="비밀번호 보기">👁</button>
+    </div>
+    <label class="check"><input type="checkbox" id="keep" checked><span>이 기기에서는 잠금 해제 유지</span></label>
+    <button type="submit" class="primary" id="go"><span class="sp"></span><span id="goText">열기</span></button>
+    <p class="msg" id="msg" role="alert" aria-live="polite"></p>
+  </form>
+
+  <div class="foot">
+    <p>비밀번호를 잊으면 열 수 없어요.</p>
+    <button type="button" class="link" id="reset">이 기기 잠금 초기화</button>
+  </div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var PAYLOAD_B64 = "__PAYLOAD__";
+  var AAD = 'ai-office-lock/v1';
+  var KEY_STORE = 'ai-office:lock-key:v1';
+  var enc = new TextEncoder();
+  var dec = new TextDecoder('utf-8');
+
+  var $ = function (s) { return document.querySelector(s); };
+  var payload, ct, salt, iv;
+  var busy = false;
+
+  /* ---------- 도우미 ---------- */
+  function b64d(s) {
+    var bin = atob(s), out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function storeGet() { try { return localStorage.getItem(KEY_STORE); } catch (e) { return null; } }
+  function storeSet(v) { try { localStorage.setItem(KEY_STORE, v); return true; } catch (e) { return false; } }
+  function storeDel() { try { localStorage.removeItem(KEY_STORE); } catch (e) {} }
+
+  function showLock(message) {
+    var boot = $('#boot');
+    if (boot) boot.classList.add('nope');
+    var lk = $('#lock');
+    if (!lk) return;
+    lk.hidden = false;
+    if (message) setMsg(message, 'bad');
+  }
+  function setMsg(text, kind) {
+    var m = $('#msg');
+    if (!m) return;
+    m.textContent = text || '';
+    m.className = 'msg' + (kind === 'bad' ? ' bad' : kind === 'good' ? ' ok' : '');
+  }
+  function setBusy(on, label) {
+    busy = on;
+    var b = $('#go');
+    if (!b) return;
+    b.classList.toggle('busy', on);
+    b.disabled = on;
+    $('#goText').textContent = on ? (label || '여는 중…') : '열기';
+  }
+
+  function derive(password, s, iter) {
+    return crypto.subtle.importKey('raw', enc.encode(password.normalize('NFC')), 'PBKDF2', false, ['deriveKey'])
+      .then(function (base) {
+        return crypto.subtle.deriveKey(
+          { name: 'PBKDF2', salt: s, iterations: iter, hash: 'SHA-256' },
+          base, { name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']
+        );
+      });
+  }
+  function decryptWith(key) {
+    return crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv, additionalData: enc.encode(AAD) }, key, ct);
+  }
+
+  /* ---------- 복호화된 HTML 띄우기 ---------- */
+  function render(html) {
+    try {
+      document.open();
+      document.write(html);
+      document.close();
+      return true;
+    } catch (e) { /* 아래 대체 경로로 */ }
+    if (!document.getElementById('lock')) return true; /* 이미 화면이 바뀐 경우 */
+
+    try {
+      var doc = new DOMParser().parseFromString(html, 'text/html');
+      var scripts = Array.prototype.slice.call(doc.querySelectorAll('script'));
+      scripts.forEach(function (s) { s.parentNode.removeChild(s); });
+      document.replaceChild(document.adoptNode(doc.documentElement), document.documentElement);
+      scripts.forEach(function (old) {
+        var s = document.createElement('script');
+        for (var i = 0; i < old.attributes.length; i++) s.setAttribute(old.attributes[i].name, old.attributes[i].value);
+        s.textContent = old.textContent;
+        document.body.appendChild(s);
+      });
+      return true;
+    } catch (e2) { return false; }
+  }
+
+  /* ---------- 저장된 열쇠로 자동 열기 ---------- */
+  function autoUnlock() {
+    var saved = storeGet();
+    if (!saved) { showLock(); return; }
+    var raw;
+    try { raw = b64d(saved); } catch (e) { storeDel(); showLock(); return; }
+
+    crypto.subtle.importKey('raw', raw, { name: 'AES-GCM' }, false, ['decrypt'])
+      .then(function (key) { return decryptWith(key); })
+      .then(function (plain) {
+        if (!render(dec.decode(plain))) { storeDel(); showLock('이 브라우저에서는 자동으로 열 수 없어요. 비밀번호를 입력해 주세요.'); }
+      })
+      .catch(function () {
+        storeDel();
+        showLock('이 기기에 저장된 열쇠가 이 파일과 맞지 않아요. 비밀번호를 다시 입력해 주세요.');
+      });
+  }
+
+  /* ---------- 비밀번호로 열기 ---------- */
+  function unlock() {
+    if (busy) return;
+    var pw = $('#pw').value;
+    if (!pw) { setMsg('비밀번호를 입력해 주세요', 'bad'); $('#pw').focus(); return; }
+    if (!(window.crypto && crypto.subtle)) {
+      setMsg('이 브라우저에서는 암호화 기능을 쓸 수 없어요. Chrome이나 Safari 최신 버전으로 열어 주세요.', 'bad');
+      return;
+    }
+    setMsg('');
+    setBusy(true);
+    var key;
+    derive(pw, salt, payload.iter)
+      .then(function (k) { key = k; return decryptWith(k); })
+      .then(function (plain) {
+        $('#pw').value = '';
+        if ($('#keep').checked) {
+          crypto.subtle.exportKey('raw', key).then(function (raw) {
+            var okStore = storeSet(btoa(String.fromCharCode.apply(null, new Uint8Array(raw))));
+            if (!okStore) setMsg('이 브라우저에서는 기억하기를 쓸 수 없어요. 열리긴 하지만 다음에 또 물어봐요.', 'good');
+          }).catch(function () {}).then(function () { finish(plain); });
+          return;
+        }
+        finish(plain);
+      })
+      .catch(function (err) {
+        var card = $('#lock');
+        if (!card) return;  /* 이미 복호화되어 화면이 바뀐 경우 */
+        if (window.console) console.warn('unlock failed', err);
+        $('#pw').value = '';
+        card.classList.remove('shake');
+        void card.offsetWidth;
+        card.classList.add('shake');
+        $('#field').classList.add('bad');
+        setMsg('비밀번호가 맞지 않아요', 'bad');
+        setBusy(false);
+        setTimeout(function () { var f = $('#field'); if (f) f.classList.remove('bad'); }, 1200);
+        $('#pw').focus();
+      });
+
+    function finish(plain) {
+      setBusy(true, '열리는 중…');
+      if (!render(dec.decode(plain)) && $('#msg')) {
+        setBusy(false);
+        setMsg('열지 못했어요. 브라우저를 새로 고친 뒤 다시 시도해 주세요', 'bad');
+      }
+    }
+  }
+
+  /* ---------- 시작 ---------- */
+  try {
+    payload = JSON.parse(dec.decode(b64d(PAYLOAD_B64)));
+    ct = b64d(payload.ct);
+    salt = b64d(payload.salt);
+    iv = b64d(payload.iv);
+    if (!payload.iter || !ct.length) throw new Error('bad payload');
+  } catch (e) {
+    $('#boot').classList.add('nope');
+    $('#lock').hidden = false;
+    setMsg('이 파일이 손상된 것 같아요. 잠금 파일을 다시 만들어 주세요', 'bad');
+    $('#go').disabled = true;
+    return;
+  }
+
+  $('#form').addEventListener('submit', function (e) { e.preventDefault(); unlock(); });
+  $('#eye').addEventListener('click', function () {
+    var input = $('#pw');
+    var show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    this.textContent = show ? '🙈' : '👁';
+    this.setAttribute('aria-label', show ? '비밀번호 숨기기' : '비밀번호 보기');
+    input.focus();
+  });
+  $('#reset').addEventListener('click', function () {
+    var had = !!storeGet();
+    storeDel();
+    setMsg(had ? '이 기기의 잠금 해제 정보를 지웠어요. 다음에는 비밀번호로 열면 돼요'
+               : '이 기기에는 저장된 잠금 해제 정보가 없어요. 비밀번호로 열면 돼요');
+  });
+
+  autoUnlock();
+})();
+<\/script>
+</body>
+</html>`;
+    return tpl.split('__PAYLOAD__').join(payloadB64);
+  }
+
+  /* ============ 초기화 ============ */
+  refresh();
+  probeSite();
+})();
+</script>
+</body>
+</html>
